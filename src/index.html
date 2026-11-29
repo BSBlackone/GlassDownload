@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>GlassDownload</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="download.css">
+</head>
+<body>
+<!-- háttér effektek -->
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+</div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+
+<!-- címsor -->
+<header class="titlebar" data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
+    <div class="logo"><svg viewBox="0 0 24 24"><path class="logo-arrow" d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></div>
+    <span data-tauri-drag-region>Glass<b>Download</b></span>
+  </div>
+  <div class="server-pill speed-pill" id="speedPill" title="Teljes letöltési sebesség"><i></i><span id="speedText">Tétlen</span></div>
+  <div class="limit-pill hidden" id="limitPill" title="Sebességkorlát aktív"><svg viewBox="0 0 24 24"><path d="M12 13l4-4"/><path d="M4.9 19a9 9 0 1 1 14.2 0"/></svg><span id="limitText"></span></div>
+  <div class="win-ctrl">
+    <button data-win="min" title="Kis méret"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button data-win="max" title="Teljes méret"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5"/></svg></button>
+    <button data-win="close" class="close" title="Bezárás"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar glass">
+    <button class="nav-btn active" data-view="home" title="Letöltések"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Letöltések</span><em class="nav-badge hidden" id="navBadge">0</em></button>
+    <button class="nav-btn" data-view="sched" title="Ütemező"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Ütemező</span></button>
+    <button class="nav-btn" data-view="settings" title="Beállítások"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Beállítások</span></button>
+    <div class="nav-indicator"></div>
+  </nav>
+
+  <main class="views">
+    <!-- LETÖLTÉSEK -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <h1 class="reveal">Tölts le bármit <span class="grad-text">villámgyorsan</span>.</h1>
+        <p class="reveal" style="--d:.08s">Több párhuzamos kapcsolat, szüneteltetés, ütemezés – YouTube videók és Spotify zenék egy kattintással.</p>
+      </div>
+
+      <article class="card glass add-card reveal" style="--d:.14s" id="addCard">
+        <div class="add-row">
+          <div class="url-wrap">
+            <svg class="url-ico" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+            <input id="url" spellcheck="false" autocomplete="off" placeholder="Illeszd be a letöltési linket, YouTube videót vagy Spotify számot/listát…">
+            <button class="icon-btn" id="pasteBtn" title="Beillesztés a vágólapról"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>
+          </div>
+          <button class="btn primary" id="addBtn"><span class="btn-label">Hozzáadás</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+
+        <!-- előnézet: fájl -->
+        <div class="preview hidden" id="preview">
+          <div class="pv-main">
+            <div class="pv-thumb" id="pvThumb"></div>
+            <div class="pv-info">
+              <small id="pvKind">Fájl</small>
+              <input class="pv-name" id="pvName" spellcheck="false">
+              <div class="pv-badges" id="pvBadges"></div>
+            </div>
+          </div>
+          <div class="pv-quality hidden" id="pvQualityWrap">
+            <label class="label">Minőség</label>
+            <div class="q-grid" id="pvQuality"></div>
+            <label class="switch hidden" id="pvPlaylistSw"><input type="checkbox" id="pvPlaylist"><span class="track"><span class="knob"></span></span><span class="sw-label"><svg viewBox="0 0 24 24"><path d="M3 6h13M3 12h13M3 18h9"/><path d="m17 15 4 3-4 3z"/></svg><span id="pvPlaylistText">A teljes lejátszási lista letöltése</span></span></label>
+          </div>
+          <div class="pv-opts">
+            <div class="field grow"><label>Mentés ide</label>
+              <div class="dir-row"><input id="pvDir" spellcheck="false"><button class="icon-btn" id="pvDirPick" title="Tallózás"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></button></div>
+            </div>
+            <div class="field" id="pvConnsField"><label for="pvConns">Kapcsolatok <output id="pvConnsOut"></output></label>
+              <input type="range" id="pvConns" min="1" max="32" step="1"></div>
+          </div>
+          <div class="pv-sched">
+            <label class="switch"><input type="checkbox" id="pvSchedOn"><span class="track"><span class="knob"></span></span><span class="sw-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>Időzített indítás</span></label>
+            <input type="datetime-local" id="pvSchedAt" class="dt hidden">
+          </div>
+          <div class="pv-actions">
+            <button class="btn ghost" id="pvCancel">Mégse</button>
+            <button class="btn ghost" id="pvLater">Hozzáadás szüneteltetve</button>
+            <button class="btn primary" id="pvStart"><span class="btn-label">Letöltés indítása</span><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/></svg></button>
+          </div>
+        </div>
+      </article>
+
+      <div class="list-toolbar reveal" style="--d:.2s">
+        <div class="segmented seg4" id="filterSeg">
+          <button data-v="all" class="on">Összes <i id="cntAll"></i></button><button data-v="active">Aktív <i id="cntActive"></i></button><button data-v="done">Kész <i id="cntDone"></i></button><button data-v="error">Hibás <i id="cntError"></i></button>
+          <span class="seg-pill"></span>
+        </div>
+        <div class="tb-actions">
+          <button class="btn ghost sm" id="pauseAll" title="Minden letöltés szüneteltetése"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>Mind szünet</button>
+          <button class="btn ghost sm" id="resumeAll" title="Minden szüneteltetett folytatása"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>Mind folytat</button>
+          <button class="btn ghost sm" id="clearDone" title="Kész elemek eltávolítása a listáról"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Készek törlése</button>
+        </div>
+      </div>
+
+      <div class="dl-list" id="list"></div>
+      <div class="empty-state hidden" id="empty">
+        <div class="es-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <b>Még nincs letöltés</b>
+        <span>Illessz be egy linket fent, vagy húzd ide az ablakra.</span>
+      </div>
+    </section>
+
+    <!-- ÜTEMEZŐ -->
+    <section class="view" id="view-sched">
+      <div class="hero small"><h1 class="reveal">Ütemező</h1><p class="reveal" style="--d:.06s">Tölts le éjszaka, vagy amikor nem használod a netet.</p></div>
+      <div class="settings-grid">
+        <article class="card glass tilt reveal" style="--d:.1s">
+          <h3>Letöltési idősáv</h3>
+          <label class="switch"><input type="checkbox" id="schedOn"><span class="track"><span class="knob"></span></span><span class="sw-label">Csak ebben az idősávban töltsön</span></label>
+          <div class="time-row">
+            <div class="field"><label for="schedFrom">Kezdés</label><input type="time" id="schedFrom"></div>
+            <div class="time-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="field"><label for="schedTo">Befejezés</label><input type="time" id="schedTo"></div>
+          </div>
+          <div class="clock-wrap"><svg class="clock" id="clock" viewBox="0 0 200 200"></svg></div>
+          <p class="hint" id="schedHint"></p>
+        </article>
+        <article class="card glass reveal" style="--d:.16s">
+          <h3>Várólista</h3>
+          <div class="field"><label for="maxActive">Egyszerre futó letöltések <output id="maxActiveOut"></output></label>
+            <input type="range" id="maxActive" min="1" max="10" step="1"></div>
+          <div class="field"><label for="doneAction">Ha minden letöltés kész</label>
+            <select id="doneAction"><option value="none">Ne csináljon semmit</option><option value="sleep">Alvó állapot</option><option value="shutdown">Számítógép leállítása (60 mp múlva)</option></select></div>
+          <h3>Időzített letöltések</h3>
+          <ul class="sched-list" id="schedList"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- BEÁLLÍTÁSOK -->
+    <section class="view" id="view-settings">
+      <div class="hero small"><h1 class="reveal">Beállítások</h1><p class="reveal" style="--d:.06s">Sebesség, mappák és videóletöltés.</p></div>
+      <div class="settings-grid">
+        <article class="card glass reveal" style="--d:.1s">
+          <h3>Letöltés</h3>
+          <div class="field"><label for="setDir">Alapértelmezett mappa</label>
+            <div class="dir-row"><input id="setDir" spellcheck="false"><button class="icon-btn" id="setDirPick" title="Tallózás"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></button><button class="icon-btn" id="setDirOpen" title="Megnyitás"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button></div></div>
+          <label class="switch"><input type="checkbox" id="setSort"><span class="track"><span class="knob"></span></span><span class="sw-label">Típus szerinti almappák (Videók, Zenék, Programok…)</span></label>
+          <div class="field"><label for="setConns">Kapcsolatok fájlonként <output id="setConnsOut"></output></label>
+            <input type="range" id="setConns" min="1" max="32" step="1"></div>
+          <div class="field"><label for="setLimit">Sebességkorlát <output id="setLimitOut"></output></label>
+            <input type="range" id="setLimit" min="0" max="15" step="1"></div>
+          <p class="hint">Több kapcsolat = gyorsabb letöltés, ha a szerver egy kapcsolatra korlátoz. 8–16 a legtöbb oldalon ideális.</p>
+        </article>
+        <article class="card glass reveal" style="--d:.16s">
+          <h3>Videó és zene (YouTube, Spotify…)</h3>
+          <div class="field"><label for="setQuality">Alapértelmezett minőség</label>
+            <select id="setQuality"><option value="best">Legjobb elérhető</option><option value="2160">4K (2160p)</option><option value="1440">2K (1440p)</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="mp3">Csak hang (MP3)</option><option value="wav">Csak hang (WAV, veszteségmentes)</option></select></div>
+          <div class="tools" id="tools">
+            <div class="tool-row"><i class="dot" id="ytDot"></i><div><b>yt-dlp</b><small id="ytText">ellenőrzés…</small></div></div>
+            <div class="tool-row"><i class="dot" id="ffDot"></i><div><b>FFmpeg</b><small id="ffText">ellenőrzés…</small></div></div>
+            <div class="tool-bar hidden" id="toolBar"><span></span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn ghost" id="toolsInstall"><span class="btn-label">Eszközök letöltése</span></button>
+            <button class="btn ghost" id="ytUpdate"><span class="btn-label">yt-dlp frissítése</span></button>
+          </div>
+          <p class="hint">Az eszközök az első videóletöltéskor maguktól letöltődnek. A YouTube gyakran változik – ha egy videó nem megy, frissítsd a yt-dlp-t.</p>
+        </article>
+        <article class="card glass reveal" style="--d:.22s">
+          <h3>Megjelenés</h3>
+          <label class="switch"><input type="checkbox" id="setFx" checked><span class="track"><span class="knob"></span></span><span class="sw-label">Háttér animációk és részecskék</span></label>
+          <label class="switch"><input type="checkbox" id="setTilt" checked><span class="track"><span class="knob"></span></span><span class="sw-label">3D döntés kártyákon</span></label>
+          <h3>Frissítések</h3>
+          <div class="field"><label for="setRepo">GitHub tároló (felhasználó/tároló)</label>
+            <input id="setRepo" spellcheck="false" placeholder="BSBlackone/GlassDownload"></div>
+          <button class="btn ghost" id="checkUpd">Frissítés keresése</button>
+          <p class="hint" id="updStatus"></p>
+          <div class="about" id="about"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- törlés megerősítése -->
+<div class="modal hidden" id="removeModal">
+  <div class="modal-card glass">
+    <div class="modal-head"><h3>Eltávolítás</h3></div>
+    <p class="hint" id="rmText"></p>
+    <label class="switch" id="rmFileSw"><input type="checkbox" id="rmFile"><span class="track"><span class="knob"></span></span><span class="sw-label">A letöltött fájl törlése a lemezről is</span></label>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn ghost" id="rmCancel">Mégse</button>
+      <button class="btn danger" id="rmOk">Eltávolítás</button>
+    </div>
+  </div>
+</div>
+
+<!-- ütemezés módosítása -->
+<div class="modal hidden" id="schedModal">
+  <div class="modal-card glass">
+    <div class="modal-head"><h3>Időzítés</h3></div>
+    <p class="hint" id="smText"></p>
+    <div class="field" style="margin-top:12px"><label for="smAt">Indítás ideje</label><input type="datetime-local" id="smAt" class="dt"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="smCancel">Mégse</button>
+      <button class="btn primary" id="smOk"><span class="btn-label">Mentés</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- húzd ide -->
+<div class="drop-zone hidden" id="dropZone"><div class="dz-inner glass"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><b>Engedd el a linket a letöltéshez</b></div></div>
+
+<div class="update-banner glass hidden" id="updBanner">
+  <div class="ub-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
+  <div class="ub-text"><b id="ubTitle">Új verzió érhető el</b><small id="ubSub"></small></div>
+  <button class="btn ghost" id="ubLater">Később</button>
+  <button class="btn primary" id="ubInstall"><span class="btn-label">Frissítés</span></button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
